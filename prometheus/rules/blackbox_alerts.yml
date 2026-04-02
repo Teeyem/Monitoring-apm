@@ -1,0 +1,24 @@
+groups:
+  - name: blackbox_alerts
+    rules:
+      - alert: ApplicationDown
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Application indisponible"
+          description: "La cible {{ $labels.instance }} ne répond pas aux sondes."
+          resolved_summary: "Application disponible"
+          resolved_description: "La cible {{ $labels.instance }} répond de nouveau aux sondes."
+
+      - alert: BlackboxHTTPStatusNot2xx
+        expr: probe_http_status_code < 200 or probe_http_status_code >= 300
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Code HTTP inattendu"
+          description: "La cible {{ $labels.instance }} retourne un code HTTP {{ $value }} (attendu : 2xx)."
+          resolved_summary: "Code HTTP valide"
+          resolved_description: "La cible {{ $labels.instance }} retourne de nouveau un code HTTP 2xx."

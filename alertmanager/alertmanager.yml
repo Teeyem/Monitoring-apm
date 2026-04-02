@@ -1,0 +1,24 @@
+global:
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: '******@gmail.com'
+  smtp_auth_username: '*****gmail.com'
+  smtp_auth_password: '**** **** **** ****'
+  smtp_require_tls: true
+
+route:
+  receiver: 'mail-team'
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: 'mail-team'
+    email_configs:
+      - to: '******@gmail.com'
+        send_resolved: true
+        headers:
+          Subject: '{{ if eq .Status "firing" }} ALERTE{{ else }} RÉSOLU{{ end }} - {{ .GroupLabels.alertname }}'
+        html: '{{ template "email.html" . }}'
+
+templates:
+  - '/etc/alertmanager/email.tmpl'

@@ -1,0 +1,38 @@
+groups:
+  - name: node_alerts
+    rules:
+      - alert: MachineDown
+        expr: up{job="node_exporter_server"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Machine inactive"
+          description: "La machine {{ $labels.instance }} est injoignable depuis plus d'une minute."
+          resolved_summary: "Machine active"
+          resolved_description: "La machine {{ $labels.instance }} est de nouveau accessible."
+
+      - alert: DiskUsageHigh
+        expr: >
+          (node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}
+          - node_filesystem_free_bytes{fstype!~"tmpfs|overlay"})
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} * 100 > 70
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Espace disque eleve"
+          description: "Le disque sur {{ $labels.instance }} est utilise a plus de 70%."
+          resolved_summary: "Disque normal"
+          resolved_description: "L'utilisation du disque sur {{ $labels.instance }} est redevenue normale."
+
+      - alert: CpuUsageHigh
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Utilisation CPU elevee"
+          description: "Le CPU sur {{ $labels.instance }} depasse 80%."
+          resolved_summary: "CPU normal"
+          resolved_description: "L'utilisation CPU sur {{ $labels.instance }} est redevenue normale."

@@ -1,0 +1,72 @@
+{{ define "email.html" }}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .header { padding: 20px 30px; text-align: center; }
+    .header.firing   { background-color: #d32f2f; }
+    .header.resolved { background-color: #2e7d32; }
+    .header h1 { color: white; margin: 0; font-size: 22px; }
+    .header p  { color: rgba(255,255,255,0.85); margin: 6px 0 0; font-size: 14px; }
+    .alert-block { border-left: 5px solid #ccc; margin: 20px 30px; padding: 14px 16px; background: #fafafa; border-radius: 4px; }
+    .alert-block.firing   { border-left-color: #d32f2f; }
+    .alert-block.resolved { border-left-color: #2e7d32; }
+    .alert-block h2 { margin: 0 0 8px; font-size: 17px; color: #212121; }
+    .alert-block p  { margin: 0 0 12px; font-size: 14px; color: #555; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table td { padding: 6px 8px; border-bottom: 1px solid #eee; color: #444; }
+    table td:first-child { font-weight: bold; color: #222; width: 120px; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; color: white; }
+    .badge.firing   { background-color: #d32f2f; }
+    .badge.resolved { background-color: #2e7d32; }
+    .badge.critical { background-color: #e65100; }
+    .badge.warning  { background-color: #f9a825; color: #333; }
+    .footer { text-align: center; padding: 16px 30px; font-size: 12px; color: #aaa; border-top: 1px solid #eee; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  {{ if eq .Status "firing" }}
+  <div class="header firing">
+    <h1>🚨 Alerte en cours</h1>
+    <p>{{ len .Alerts.Firing }} alerte(s) active(s) — Système APM · SFP</p>
+  </div>
+  {{ else }}
+  <div class="header resolved">
+    <h1>✅ Alerte résolue</h1>
+    <p>{{ len .Alerts.Resolved }} alerte(s) résolue(s) — Système APM · SFP</p>
+  </div>
+  {{ end }}
+
+  {{ range .Alerts }}
+  <div class="alert-block {{ .Status }}">
+    <h2>
+      {{ if eq .Status "firing" }}{{ .Annotations.summary }}
+      {{ else }}{{ .Annotations.resolved_summary }}{{ end }}
+    </h2>
+    <p>
+      {{ if eq .Status "firing" }}{{ .Annotations.description }}
+      {{ else }}{{ if .Annotations.resolved_description }}{{ .Annotations.resolved_description }}{{ else }}L'alerte est résolue, le système fonctionne normalement.{{ end }}
+      {{ end }}
+    </p>
+    <table>
+      <tr><td>Statut</td><td><span class="badge {{ .Status }}">{{ .Status }}</span></td></tr>
+      <tr><td>Instance</td><td>{{ .Labels.instance }}</td></tr>
+      <tr><td>Job</td><td>{{ .Labels.job }}</td></tr>
+      <tr><td>Gravité</td><td><span class="badge {{ .Labels.severity }}">{{ .Labels.severity }}</span></td></tr>
+    </table>
+  </div>
+  {{ end }}
+
+  <div class="footer">
+    Alerte envoyée par <strong>Alertmanager</strong> · 
+  </div>
+
+</div>
+</body>
+</html>
+{{ end }}
